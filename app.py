@@ -185,18 +185,11 @@ with st.sidebar:
                     chunks = text_splitter.split_documents(docs)
                     
                     st.write("🧠 Generating Vector Database (Chroma)...")
-                    # Streamlit Cloud read-only fix: system temp directory path
-                    db_dir = os.path.join(tempfile.gettempdir(), "chroma_db")
                     st.session_state.rerank_retriever = None
                     gc.collect()
                     
-                    if os.path.exists(db_dir):
-                        try:
-                            shutil.rmtree(db_dir, onerror=remove_readonly)
-                        except Exception:
-                            pass
-                    
-                    vector_db = Chroma.from_documents(chunks, embed, persist_directory=db_dir)
+                    # In-memory Chroma vectorstore (no disk file writes)
+                    vector_db = Chroma.from_documents(chunks, embed)
                     
                     st.write("⚙️ Setting up BM25 & Ensemble Retrievers...")
                     base_retriever = vector_db.as_retriever(
