@@ -1,0 +1,20 @@
+# API Backend & Environment
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+
+# Core RAG Framework & Text Chunking
+langchain-core
+langchain-community
+langchain-mistralai
+langchain-text-splitters
+
+# Vector Database & Storage
+chromadb
+
+# Document Loaders
+pypdf
+docx2txt
+pandas
+openpyxl
