@@ -2,10 +2,10 @@ import gc
 import os
 import re
 import shutil
-import stat
 import tempfile
 import warnings
 import logging
+import uuid
 from pathlib import Path
 
 # 1. Standard Python warnings ignore karein
@@ -135,10 +135,6 @@ def format_doc(docs):
         formatted_chunks.append(f"📄 [Document: {file_name}]\n{d.page_content}")
     return "\n\n---\n\n".join(formatted_chunks)
 
-def remove_readonly(func, path, excinfo):
-    os.chmod(path, stat.S_IWRITE)
-    func(path)
-
 # ==========================================
 # 📁 SIDEBAR: FILE UPLOAD & PROCESSING
 # ==========================================
@@ -188,8 +184,15 @@ with st.sidebar:
                     st.session_state.rerank_retriever = None
                     gc.collect()
                     
-                    # In-memory Chroma vectorstore (no disk file writes)
-                    vector_db = Chroma.from_documents(chunks, embed)
+                    # 🚀 FIX: Har baar ek naya collection name generate hoga
+                    unique_collection = f"rag_db_{uuid.uuid4().hex}"
+                    
+                    # 🚀 FIX: In-memory Chroma database (No Streamlit Cloud Read-Only Errors)
+                    vector_db = Chroma.from_documents(
+                        documents=chunks, 
+                        embedding=embed,
+                        collection_name=unique_collection
+                    )
                     
                     st.write("⚙️ Setting up BM25 & Ensemble Retrievers...")
                     base_retriever = vector_db.as_retriever(
@@ -270,7 +273,7 @@ if user_query := st.chat_input("Ask a question about your documents..."):
                 optimized_query = query_rewriter.invoke({"question": user_query})
                 st.caption(f"*Optimized:* `{optimized_query}`")
                 
-                # Step 2: Retrieve & Rerank (Safe Access Check)
+                # Step 2: Retrieve & Rerank
                 st.write("🔎 Searching Vector DB & BM25...")
                 retrieved_docs = st.session_state.rerank_retriever.invoke(optimized_query)
                 st.write(f"⚡ Reranking Top Documents (Found {len(retrieved_docs)} chunks)...")
