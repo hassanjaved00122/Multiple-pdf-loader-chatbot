@@ -9,6 +9,7 @@ langchain-core
 langchain-community
 langchain-mistralai
 langchain-text-splitters
+langchain-chroma
 
 # Vector Database & Storage
 chromadb
