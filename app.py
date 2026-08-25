@@ -5,11 +5,8 @@ import shutil
 import stat
 import tempfile
 import warnings
-from pathlib import Path
-
-import warnings
-import os
 import logging
+from pathlib import Path
 
 # 1. Standard Python warnings ignore karein
 warnings.filterwarnings("ignore")
@@ -188,7 +185,8 @@ with st.sidebar:
                     chunks = text_splitter.split_documents(docs)
                     
                     st.write("🧠 Generating Vector Database (Chroma)...")
-                    db_dir = "Chroma_DB"
+                    # Streamlit Cloud read-only fix: system temp directory path
+                    db_dir = os.path.join(tempfile.gettempdir(), "chroma_db")
                     st.session_state.rerank_retriever = None
                     gc.collect()
                     
