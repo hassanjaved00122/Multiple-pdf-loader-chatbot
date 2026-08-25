@@ -11,6 +11,7 @@ langchain-mistralai
 langchain-text-splitters
 langchain-chroma
 flashrank
+rank-bm25
 
 # Vector Database & Storage
 chromadb
